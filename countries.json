@@ -1,6 +1,6 @@
 
 {
-  "version": 2,
+  "version": 3,
   "countries": [
     {
       "id": "turkiye",
@@ -17,20 +17,20 @@
         {
           "id": "tr-02",
           "title": "Kapadokya",
-          "location": "Kapadokya, Türkiye",
+          "location": "Nevşehir, Türkiye",
           "image": "assets/photos/turkiye/kapadokya.jpg"
         },
         {
           "id": "tr-03",
-          "title": "Pamukkale",
-          "location": "Denizli, Türkiye",
-          "image": "assets/photos/turkiye/pamukkale.jpg"
+          "title": "Pokut Yaylası",
+          "location": "Rize, Türkiye",
+          "image": "assets/photos/turkiye/pokut.jpg"
         },
         {
           "id": "tr-04",
-          "title": "Ölüdeniz",
-          "location": "Fethiye, Türkiye",
-          "image": "assets/photos/turkiye/oludeniz.jpg"
+          "title": "Kaleiçi",
+          "location": "Antalya, Türkiye",
+          "image": "assets/photos/turkiye/kaleici.jpg"
         },
         {
           "id": "tr-05",
