@@ -1,37 +1,69 @@
 
-/* =================================
-   BLOOM 2.0
-   HD PHOTO PUZZLE ENGINE
-================================= */
+/* BLOOM 2.1 - STANDARD PHOTO PUZZLE ENGINE */
 
 "use strict";
 
 (() => {
-
   const ALLOWED_COUNTS = [9, 16, 25, 36, 64];
-
-  /* IMAGE LOADING */
+  const RATIO = 3 / 4;
 
   function loadImage(source) {
     return new Promise((resolve, reject) => {
       const image = new Image();
-
       image.onload = () => resolve(image);
-
-      image.onerror = () => {
-        reject(new Error("Fotoğraf yüklenemedi."));
-      };
-
+      image.onerror = () => reject(
+        new Error("Fotoğraf yüklenemedi.")
+      );
       image.src = source;
     });
   }
 
-  /* RANDOM SHUFFLE */
+  function cropPhoto(image) {
+    const canvas = document.createElement("canvas");
 
-  function createRandomOrder(count) {
+    const iw = image.naturalWidth;
+    const ih = image.naturalHeight;
+
+    let sw = iw;
+    let sh = ih;
+
+    if (iw / ih > RATIO) {
+      sw = ih * RATIO;
+    } else {
+      sh = iw / RATIO;
+    }
+
+    const sx = (iw - sw) / 2;
+    const sy = (ih - sh) / 2;
+
+    const unit = Math.max(
+      1,
+      Math.floor(Math.min(sw / 3, sh / 4, 600))
+    );
+
+    canvas.width = unit * 3;
+    canvas.height = unit * 4;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    ctx.drawImage(
+      image,
+      sx, sy, sw, sh,
+      0, 0,
+      canvas.width,
+      canvas.height
+    );
+
+    return canvas.toDataURL("image/jpeg", 0.95);
+  }
+
+  function randomOrder(count) {
     const order = Array.from(
       { length: count },
-      (_, index) => index
+      (_, i) => i
     );
 
     do {
@@ -44,33 +76,26 @@
           [order[j], order[i]];
       }
     } while (
-      order.every(
-        (value, index) => value === index
-      )
+      order.every((id, i) => id === i)
     );
 
     return order;
   }
-
-  /* SAVED ORDER VALIDATION */
 
   function validOrder(order, count) {
     return (
       Array.isArray(order) &&
       order.length === count &&
       new Set(order).size === count &&
-      order.every(value =>
-        Number.isInteger(value) &&
-        value >= 0 &&
-        value < count
+      order.every(id =>
+        Number.isInteger(id) &&
+        id >= 0 &&
+        id < count
       )
     );
   }
 
-  /* PUZZLE SESSION */
-
   async function start(options) {
-
     const {
       board,
       image: source,
@@ -86,34 +111,24 @@
       !source ||
       !ALLOWED_COUNTS.includes(pieces)
     ) {
-      throw new Error(
-        "Geçersiz puzzle ayarları."
-      );
+      throw new Error("Geçersiz puzzle ayarları.");
     }
 
-    const image = await loadImage(source);
+    const originalImage = await loadImage(source);
+    const photo = cropPhoto(originalImage);
 
     const columns = Math.sqrt(pieces);
     const rows = columns;
 
-    const imageRatio =
-      image.naturalWidth /
-      image.naturalHeight;
-
-    let order = validOrder(
-      savedOrder,
-      pieces
-    )
+    let order = validOrder(savedOrder, pieces)
       ? [...savedOrder]
-      : createRandomOrder(pieces);
+      : randomOrder(pieces);
 
     let destroyed = false;
     let completed = false;
     let drag = null;
-
     let tileWidth = 0;
     let tileHeight = 0;
-
     let completionTimer = null;
 
     const tiles = [];
@@ -123,26 +138,50 @@
     ).matches;
 
     board.replaceChildren();
-
     board.classList.remove("completed");
 
+    board.style.position = "relative";
     board.style.touchAction = "none";
-
     board.style.userSelect = "none";
-
     board.style.webkitUserSelect = "none";
-
     board.style.overflow = "visible";
+    board.style.backgroundImage = "none";
+    board.style.aspectRatio = "3 / 4";
 
-    /* SOUND */
+    /* PREVIEW SYNCHRONIZATION */
+
+    const preview = document.getElementById(
+      "original-photo"
+    );
+
+    const previewButton = document.getElementById(
+      "preview-button"
+    );
+
+    function syncPreview() {
+      if (!destroyed && preview) {
+        preview.src = photo;
+      }
+    }
+
+    function updatePreview() {
+      queueMicrotask(syncPreview);
+    }
+
+    syncPreview();
+
+    previewButton?.addEventListener(
+      "click",
+      updatePreview
+    );
+
+    /* AUDIO AND SAVE */
 
     function sound(name) {
       if (typeof onSound === "function") {
         onSound(name);
       }
     }
-
-    /* SAVE CALLBACK */
 
     function notifyChange() {
       if (typeof onChange === "function") {
@@ -153,78 +192,60 @@
     /* TILE CREATION */
 
     for (let id = 0; id < pieces; id++) {
-
-      const tile = document.createElement(
-        "button"
-      );
+      const tile = document.createElement("button");
 
       tile.type = "button";
-
       tile.className = "puzzle-tile";
-
       tile.dataset.tile = String(id);
+      tile.draggable = false;
 
       tile.setAttribute(
         "aria-label",
         `Puzzle parçası ${id + 1}`
       );
 
-      tile.draggable = false;
-
+      tile.style.position = "absolute";
       tile.style.left = "0";
-
       tile.style.top = "0";
+      tile.style.margin = "0";
+      tile.style.padding = "0";
 
       tile.style.backgroundImage =
-        `url("${source}")`;
+        `url("${photo}")`;
 
       tile.style.backgroundSize =
         `${columns * 100}% ${rows * 100}%`;
 
-      const originalColumn = id % columns;
-
-      const originalRow = Math.floor(
-        id / columns
-      );
+      const col = id % columns;
+      const row = Math.floor(id / columns);
 
       tile.style.backgroundPosition =
-        `${originalColumn / (columns - 1) * 100}% ` +
-        `${originalRow / (rows - 1) * 100}%`;
+        `${col / (columns - 1) * 100}% ` +
+        `${row / (rows - 1) * 100}%`;
 
-      tile.style.backgroundRepeat =
-        "no-repeat";
-
+      tile.style.backgroundRepeat = "no-repeat";
+      tile.style.backgroundOrigin = "border-box";
       tile.style.touchAction = "none";
-
-      tile.style.webkitTouchCallout =
-        "none";
-
-      tile.style.transition =
-        "transform 150ms ease";
+      tile.style.webkitTouchCallout = "none";
 
       tile.addEventListener(
-        "pointerdown",
-        handlePointerDown
+        "pointerdown", pointerDown
       );
 
       tile.addEventListener(
-        "pointermove",
-        handlePointerMove
+        "pointermove", pointerMove
       );
 
       tile.addEventListener(
-        "pointerup",
-        handlePointerUp
+        "pointerup", pointerUp
       );
 
       tile.addEventListener(
-        "pointercancel",
-        handlePointerCancel
+        "pointercancel", pointerCancel
       );
 
       tile.addEventListener(
-        "lostpointercapture",
-        handlePointerCancel
+        "lostpointercapture", pointerCancel
       );
 
       tile.addEventListener(
@@ -238,19 +259,15 @@
       );
 
       tiles.push(tile);
-
       board.appendChild(tile);
     }
 
-    /* RESPONSIVE BOARD SIZE */
+    /* STANDARD RESPONSIVE BOARD */
 
     function resizeBoard() {
-
       if (destroyed) return;
 
-      if (drag) {
-        cancelDrag();
-      }
+      if (drag) cancelDrag();
 
       const parent = board.parentElement;
 
@@ -274,17 +291,15 @@
 
       const width = Math.min(
         availableWidth,
-        availableHeight * imageRatio
+        availableHeight * RATIO
       );
 
-      const height = width / imageRatio;
+      const height = width / RATIO;
 
       board.style.width = `${width}px`;
-
       board.style.height = `${height}px`;
 
       tileWidth = width / columns;
-
       tileHeight = height / rows;
 
       tiles.forEach(tile => {
@@ -295,27 +310,21 @@
       render(false);
     }
 
-    /* TILE POSITIONS */
+    /* TILE POSITIONING */
 
     function positionFor(slot) {
-
       return {
         x: (slot % columns) * tileWidth,
-        y: Math.floor(
-          slot / columns
-        ) * tileHeight
+        y: Math.floor(slot / columns) * tileHeight
       };
     }
 
     function render(animate = true) {
-
       if (destroyed) return;
 
       order.forEach((id, slot) => {
-
         const tile = tiles[id];
-
-        const position = positionFor(slot);
+        const pos = positionFor(slot);
 
         tile.style.transition =
           animate && !reducedMotion
@@ -323,20 +332,16 @@
             : "none";
 
         tile.style.transform =
-          `translate3d(${position.x}px, ` +
-          `${position.y}px, 0)`;
+          `translate3d(${pos.x}px, ${pos.y}px, 0)`;
 
         tile.dataset.slot = String(slot);
-
         tile.style.zIndex = "1";
-
       });
     }
 
     /* DRAG START */
 
-    function handlePointerDown(event) {
-
+    function pointerDown(event) {
       if (
         destroyed ||
         completed ||
@@ -348,14 +353,12 @@
       event.preventDefault();
 
       const tile = event.currentTarget;
-
       const id = Number(tile.dataset.tile);
-
       const slot = order.indexOf(id);
 
       if (slot < 0) return;
 
-      const position = positionFor(slot);
+      const pos = positionFor(slot);
 
       drag = {
         id,
@@ -364,24 +367,20 @@
         pointerId: event.pointerId,
         startX: event.clientX,
         startY: event.clientY,
-        originX: position.x,
-        originY: position.y
+        originX: pos.x,
+        originY: pos.y
       };
 
       tile.classList.add("dragging");
-
       tile.style.zIndex = "30";
-
       tile.style.transition = "none";
 
       tile.style.transform =
-        `translate3d(${position.x}px, ` +
-        `${position.y}px, 0) scale(1.04)`;
+        `translate3d(${pos.x}px, ${pos.y}px, 0) ` +
+        "scale(1.04)";
 
       try {
-        tile.setPointerCapture(
-          event.pointerId
-        );
+        tile.setPointerCapture(event.pointerId);
       } catch {}
 
       sound("pickup");
@@ -389,8 +388,7 @@
 
     /* DRAG MOVEMENT */
 
-    function handlePointerMove(event) {
-
+    function pointerMove(event) {
       if (
         !drag ||
         destroyed ||
@@ -399,44 +397,32 @@
 
       event.preventDefault();
 
-      const deltaX =
-        event.clientX - drag.startX;
-
-      const deltaY =
-        event.clientY - drag.startY;
-
-      const x = drag.originX + deltaX;
-
-      const y = drag.originY + deltaY;
-
-      drag.tile.style.transform =
-        `translate3d(${x}px, ${y}px, 0) ` +
-        `scale(1.04)`;
-    }
-
-    /* FIND DROP POSITION */
-
-    function findTargetSlot(event) {
-
-      const rect =
-        board.getBoundingClientRect();
-
       const x =
-        event.clientX - rect.left;
+        drag.originX + event.clientX - drag.startX;
 
       const y =
-        event.clientY - rect.top;
+        drag.originY + event.clientY - drag.startY;
+
+      drag.tile.style.transform =
+        `translate3d(${x}px, ${y}px, 0) scale(1.04)`;
+    }
+
+    /* DROP TARGET */
+
+    function targetSlot(event) {
+      const rect = board.getBoundingClientRect();
+
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
 
       if (
         x < 0 ||
         y < 0 ||
         x >= rect.width ||
         y >= rect.height
-      ) {
-        return -1;
-      }
+      ) return -1;
 
-      const column = Math.min(
+      const col = Math.min(
         columns - 1,
         Math.floor(x / tileWidth)
       );
@@ -446,13 +432,12 @@
         Math.floor(y / tileHeight)
       );
 
-      return row * columns + column;
+      return row * columns + col;
     }
 
-    /* DROP TILE */
+    /* SWAP TILES */
 
-    function handlePointerUp(event) {
-
+    function pointerUp(event) {
       if (
         !drag ||
         destroyed ||
@@ -461,255 +446,181 @@
 
       event.preventDefault();
 
-      const currentDrag = drag;
-
-      const targetSlot =
-        findTargetSlot(event);
-
-      const originalSlot =
-        currentDrag.slot;
+      const current = drag;
+      const target = targetSlot(event);
+      const original = current.slot;
 
       releaseDrag();
 
       if (
-        targetSlot < 0 ||
-        targetSlot === originalSlot
+        target < 0 ||
+        target === original
       ) {
         render(true);
         return;
       }
 
-      const displacedId =
-        order[targetSlot];
+      const displaced = order[target];
 
-      /* Swap the two independent tiles */
-
-      [
-        order[originalSlot],
-        order[targetSlot]
-      ] = [
-        order[targetSlot],
-        order[originalSlot]
-      ];
+      [order[original], order[target]] =
+        [order[target], order[original]];
 
       render(true);
-
       notifyChange();
 
-      const solved = order.every(
-        (value, index) => value === index
-      );
-
-      if (solved) {
+      if (
+        order.every((id, slot) => id === slot)
+      ) {
         finishPuzzle();
         return;
       }
 
-      const correctlyPlaced =
-        currentDrag.id === targetSlot ||
-        displacedId === originalSlot;
-
       sound(
-        correctlyPlaced
+        current.id === target ||
+        displaced === original
           ? "correct"
           : "swap"
       );
     }
 
-    /* RELEASE POINTER */
+    /* RELEASE AND CANCEL */
 
     function releaseDrag() {
-
       if (!drag) return;
 
-      const currentDrag = drag;
-
+      const current = drag;
       drag = null;
 
-      currentDrag.tile.classList.remove(
-        "dragging"
-      );
-
-      currentDrag.tile.style.zIndex = "1";
+      current.tile.classList.remove("dragging");
+      current.tile.style.zIndex = "1";
 
       try {
         if (
-          currentDrag.tile.hasPointerCapture(
-            currentDrag.pointerId
+          current.tile.hasPointerCapture(
+            current.pointerId
           )
         ) {
-          currentDrag.tile.releasePointerCapture(
-            currentDrag.pointerId
+          current.tile.releasePointerCapture(
+            current.pointerId
           );
         }
       } catch {}
     }
 
-    /* CANCEL DRAG */
-
     function cancelDrag() {
-
       if (!drag) return;
-
       releaseDrag();
-
       render(true);
     }
 
-    function handlePointerCancel(event) {
-
+    function pointerCancel(event) {
       if (
-        !drag ||
-        event.pointerId !== drag.pointerId
-      ) return;
-
-      cancelDrag();
+        drag &&
+        event.pointerId === drag.pointerId
+      ) {
+        cancelDrag();
+      }
     }
 
     /* COMPLETION */
 
     function finishPuzzle() {
-
       if (completed || destroyed) return;
 
       completed = true;
-
       cancelDrag();
 
-      tiles.forEach(tile => {
-        tile.disabled = true;
-        tile.style.pointerEvents = "none";
-      });
-
       completionTimer = setTimeout(() => {
-
         if (destroyed) return;
 
         board.classList.add("completed");
 
-        /* Display the original image
-           without visible tile seams */
-
         board.style.backgroundImage =
-          `url("${source}")`;
+          `url("${photo}")`;
 
-        board.style.backgroundSize =
-          "100% 100%";
-
-        board.style.backgroundPosition =
-          "center";
-
-        board.style.backgroundRepeat =
-          "no-repeat";
+        board.style.backgroundSize = "100% 100%";
+        board.style.backgroundPosition = "center";
+        board.style.backgroundRepeat = "no-repeat";
+        board.style.overflow = "hidden";
 
         tiles.forEach(tile => {
-
+          tile.style.pointerEvents = "none";
           tile.style.transition =
             reducedMotion
               ? "none"
-              : "opacity 350ms ease";
+              : "opacity 250ms ease";
 
           tile.style.opacity = "0";
-
-          tile.style.boxShadow = "none";
         });
 
-        if (
-          typeof onComplete === "function"
-        ) {
+        if (typeof onComplete === "function") {
           onComplete();
         }
-
       }, reducedMotion ? 0 : 180);
     }
 
-    /* RESHUFFLE */
+    /* SHUFFLE */
 
     function shuffle() {
-
       if (destroyed || completed) return;
 
       cancelDrag();
 
-      const previousOrder = order.join(",");
-
-      do {
-        order = createRandomOrder(pieces);
-      } while (
-        order.join(",") === previousOrder
-      );
+      order = randomOrder(pieces);
 
       render(true);
-
       notifyChange();
     }
-
-    /* CURRENT ORDER */
-
-    function getOrder() {
-      return [...order];
-    }
-
-    /* WINDOW RESIZE */
-
-    window.addEventListener(
-      "resize",
-      resizeBoard
-    );
 
     /* CLEANUP */
 
     function destroy() {
-
       if (destroyed) return;
 
+      cancelDrag();
       destroyed = true;
 
       clearTimeout(completionTimer);
 
-      releaseDrag();
-
       window.removeEventListener(
-        "resize",
-        resizeBoard
+        "resize", resizeBoard
+      );
+
+      window.visualViewport?.removeEventListener(
+        "resize", resizeBoard
+      );
+
+      previewButton?.removeEventListener(
+        "click", updatePreview
       );
 
       board.replaceChildren();
-
       board.classList.remove("completed");
-
-      board.style.backgroundImage = "";
-
-      board.style.backgroundSize = "";
-
-      board.style.backgroundPosition = "";
-
-      board.style.backgroundRepeat = "";
-
-      board.style.width = "";
-
-      board.style.height = "";
-
-      board.style.overflow = "";
+      board.style.backgroundImage = "none";
+      board.style.overflow = "visible";
     }
 
-    /* INITIAL RENDER */
+    /* INITIALIZE */
 
     resizeBoard();
 
-    render(false);
+    window.addEventListener(
+      "resize", resizeBoard
+    );
+
+    window.visualViewport?.addEventListener(
+      "resize", resizeBoard
+    );
 
     return {
-      getOrder,
+      getOrder() {
+        return [...order];
+      },
       shuffle,
       destroy
     };
   }
 
-  /* PUBLIC ENGINE API */
-
-  window.BloomPuzzle = {
-    start
-  };
+  window.BloomPuzzle = { start };
 
 })();
