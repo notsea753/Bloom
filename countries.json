@@ -1,0 +1,234 @@
+
+{
+  "version": 2,
+  "countries": [
+    {
+      "id": "turkiye",
+      "name": "Türkiye",
+      "flag": "🇹🇷",
+      "cover": "assets/photos/turkiye/istanbul.jpg",
+      "photos": [
+        {
+          "id": "tr-01",
+          "title": "İstanbul",
+          "location": "İstanbul, Türkiye",
+          "image": "assets/photos/turkiye/istanbul.jpg"
+        },
+        {
+          "id": "tr-02",
+          "title": "Kapadokya",
+          "location": "Kapadokya, Türkiye",
+          "image": "assets/photos/turkiye/kapadokya.jpg"
+        },
+        {
+          "id": "tr-03",
+          "title": "Pamukkale",
+          "location": "Denizli, Türkiye",
+          "image": "assets/photos/turkiye/pamukkale.jpg"
+        },
+        {
+          "id": "tr-04",
+          "title": "Ölüdeniz",
+          "location": "Fethiye, Türkiye",
+          "image": "assets/photos/turkiye/oludeniz.jpg"
+        },
+        {
+          "id": "tr-05",
+          "title": "Alaçatı",
+          "location": "İzmir, Türkiye",
+          "image": "assets/photos/turkiye/alacati.jpg"
+        }
+      ]
+    },
+    {
+      "id": "italya",
+      "name": "İtalya",
+      "flag": "🇮🇹",
+      "cover": "assets/photos/italya/venedik.jpg",
+      "photos": [
+        {
+          "id": "it-01",
+          "title": "Venedik",
+          "location": "Venedik, İtalya",
+          "image": "assets/photos/italya/venedik.jpg"
+        },
+        {
+          "id": "it-02",
+          "title": "Kolezyum",
+          "location": "Roma, İtalya",
+          "image": "assets/photos/italya/roma.jpg"
+        },
+        {
+          "id": "it-03",
+          "title": "Positano",
+          "location": "Amalfi, İtalya",
+          "image": "assets/photos/italya/positano.jpg"
+        },
+        {
+          "id": "it-04",
+          "title": "Toskana",
+          "location": "Toskana, İtalya",
+          "image": "assets/photos/italya/toskana.jpg"
+        },
+        {
+          "id": "it-05",
+          "title": "Como Gölü",
+          "location": "Como, İtalya",
+          "image": "assets/photos/italya/como.jpg"
+        }
+      ]
+    },
+    {
+      "id": "fransa",
+      "name": "Fransa",
+      "flag": "🇫🇷",
+      "cover": "assets/photos/fransa/paris.jpg",
+      "photos": [
+        {
+          "id": "fr-01",
+          "title": "Eyfel Kulesi",
+          "location": "Paris, Fransa",
+          "image": "assets/photos/fransa/paris.jpg"
+        },
+        {
+          "id": "fr-02",
+          "title": "Lavanta Tarlaları",
+          "location": "Provence, Fransa",
+          "image": "assets/photos/fransa/provence.jpg"
+        },
+        {
+          "id": "fr-03",
+          "title": "Colmar",
+          "location": "Alsace, Fransa",
+          "image": "assets/photos/fransa/colmar.jpg"
+        },
+        {
+          "id": "fr-04",
+          "title": "Nice",
+          "location": "Nice, Fransa",
+          "image": "assets/photos/fransa/nice.jpg"
+        },
+        {
+          "id": "fr-05",
+          "title": "Mont Saint-Michel",
+          "location": "Normandiya, Fransa",
+          "image": "assets/photos/fransa/mont-saint-michel.jpg"
+        }
+      ]
+    },
+    {
+      "id": "japonya",
+      "name": "Japonya",
+      "flag": "🇯🇵",
+      "cover": "assets/photos/japonya/fuji.jpg",
+      "photos": [
+        {
+          "id": "jp-01",
+          "title": "Fuji Dağı",
+          "location": "Fuji, Japonya",
+          "image": "assets/photos/japonya/fuji.jpg"
+        },
+        {
+          "id": "jp-02",
+          "title": "Kyoto",
+          "location": "Kyoto, Japonya",
+          "image": "assets/photos/japonya/kyoto.jpg"
+        },
+        {
+          "id": "jp-03",
+          "title": "Bambu Ormanı",
+          "location": "Arashiyama, Japonya",
+          "image": "assets/photos/japonya/bambu.jpg"
+        },
+        {
+          "id": "jp-04",
+          "title": "Tokyo",
+          "location": "Tokyo, Japonya",
+          "image": "assets/photos/japonya/tokyo.jpg"
+        },
+        {
+          "id": "jp-05",
+          "title": "Kiraz Çiçekleri",
+          "location": "Japonya",
+          "image": "assets/photos/japonya/sakura.jpg"
+        }
+      ]
+    },
+    {
+      "id": "isvicre",
+      "name": "İsviçre",
+      "flag": "🇨🇭",
+      "cover": "assets/photos/isvicre/lauterbrunnen.jpg",
+      "photos": [
+        {
+          "id": "ch-01",
+          "title": "Lauterbrunnen",
+          "location": "Lauterbrunnen, İsviçre",
+          "image": "assets/photos/isvicre/lauterbrunnen.jpg"
+        },
+        {
+          "id": "ch-02",
+          "title": "Matterhorn",
+          "location": "Zermatt, İsviçre",
+          "image": "assets/photos/isvicre/matterhorn.jpg"
+        },
+        {
+          "id": "ch-03",
+          "title": "Grindelwald",
+          "location": "Grindelwald, İsviçre",
+          "image": "assets/photos/isvicre/grindelwald.jpg"
+        },
+        {
+          "id": "ch-04",
+          "title": "Luzern",
+          "location": "Luzern, İsviçre",
+          "image": "assets/photos/isvicre/luzern.jpg"
+        },
+        {
+          "id": "ch-05",
+          "title": "Brienz Gölü",
+          "location": "Brienz, İsviçre",
+          "image": "assets/photos/isvicre/brienz.jpg"
+        }
+      ]
+    },
+    {
+      "id": "yunanistan",
+      "name": "Yunanistan",
+      "flag": "🇬🇷",
+      "cover": "assets/photos/yunanistan/santorini.jpg",
+      "photos": [
+        {
+          "id": "gr-01",
+          "title": "Santorini",
+          "location": "Santorini, Yunanistan",
+          "image": "assets/photos/yunanistan/santorini.jpg"
+        },
+        {
+          "id": "gr-02",
+          "title": "Mikonos",
+          "location": "Mikonos, Yunanistan",
+          "image": "assets/photos/yunanistan/mikonos.jpg"
+        },
+        {
+          "id": "gr-03",
+          "title": "Akropolis",
+          "location": "Atina, Yunanistan",
+          "image": "assets/photos/yunanistan/atina.jpg"
+        },
+        {
+          "id": "gr-04",
+          "title": "Meteora",
+          "location": "Meteora, Yunanistan",
+          "image": "assets/photos/yunanistan/meteora.jpg"
+        },
+        {
+          "id": "gr-05",
+          "title": "Navagio Plajı",
+          "location": "Zakintos, Yunanistan",
+          "image": "assets/photos/yunanistan/zakintos.jpg"
+        }
+      ]
+    }
+  ]
+}
