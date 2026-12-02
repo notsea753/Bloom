@@ -1,1 +1,200 @@
 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#65c5f3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>BLOOM</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main id="app">
+
+    <!-- Açılış ekranı -->
+    <section id="splash" class="screen">
+      <img class="bloom-logo"
+           src="assets/bloom-logo.PNG"
+           alt="BLOOM">
+      <div class="loading-dots">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </section>
+
+    <!-- Ana menü -->
+    <section id="home" class="screen" hidden>
+      <button id="settings-button"
+              class="icon-button settings-button"
+              aria-label="Ayarlar">⚙</button>
+
+      <img class="bloom-logo"
+           src="assets/bloom-logo.PNG"
+           alt="BLOOM">
+
+      <div class="home-actions">
+        <button id="start-button"
+                class="button primary">
+          OYUNA BAŞLA
+        </button>
+
+        <button id="resume-button"
+                class="button primary" hidden>
+          DEVAM ET
+        </button>
+
+        <button id="new-game-button"
+                class="button secondary" hidden>
+          YENİ OYUN
+        </button>
+      </div>
+    </section>
+
+    <!-- Ülke seçimi -->
+    <section id="countries" class="screen" hidden>
+      <header class="topbar">
+        <button class="icon-button"
+                data-back="home"
+                aria-label="Geri">‹</button>
+        <h1>Ülkeni seç</h1>
+      </header>
+      <div id="country-grid" class="country-grid"></div>
+    </section>
+
+    <!-- Fotoğraf seçimi -->
+    <section id="photos" class="screen" hidden>
+      <header class="topbar">
+        <button class="icon-button"
+                data-back="countries"
+                aria-label="Geri">‹</button>
+        <h1 id="country-title"></h1>
+      </header>
+      <div id="photo-grid" class="photo-grid"></div>
+    </section>
+
+    <!-- Parça sayısı seçimi -->
+    <section id="difficulty" class="screen" hidden>
+      <header class="topbar">
+        <button class="icon-button"
+                data-back="photos"
+                aria-label="Geri">‹</button>
+        <h1>Parça sayısını seç</h1>
+      </header>
+
+      <img id="selected-photo" alt="Seçilen fotoğraf">
+
+      <div class="difficulty-grid">
+        <button data-pieces="9">9 parça</button>
+        <button data-pieces="16">16 parça</button>
+        <button data-pieces="25">25 parça</button>
+        <button data-pieces="36">36 parça</button>
+        <button data-pieces="64">64 parça</button>
+      </div>
+    </section>
+
+    <!-- Puzzle ekranı -->
+    <section id="game" class="screen" hidden>
+      <header class="topbar">
+        <button id="game-back"
+                class="icon-button"
+                aria-label="Geri">‹</button>
+        <h1 id="game-location"></h1>
+      </header>
+
+      <div id="puzzle-board"
+           class="puzzle-board"></div>
+
+      <div id="game-actions" class="game-actions">
+        <button id="preview-button"
+                class="button secondary">
+          Orijinal fotoğraf
+        </button>
+
+        <button id="shuffle-button"
+                class="button secondary">
+          Tekrar karıştır
+        </button>
+      </div>
+
+      <div id="complete-actions" hidden>
+        <h2>Tebrikler!</h2>
+
+        <button id="next-photo-button"
+                class="button primary">
+          Yeni Fotoğraf
+        </button>
+
+        <button id="home-button"
+                class="button secondary">
+          Ana Menü
+        </button>
+      </div>
+
+      <div id="confetti" aria-hidden="true"></div>
+    </section>
+
+  </main>
+
+  <!-- Ayarlar penceresi -->
+  <dialog id="settings-dialog" class="modal">
+    <div class="modal-header">
+      <h2>Ayarlar</h2>
+      <button id="close-settings"
+              class="close-button"
+              aria-label="Kapat">×</button>
+    </div>
+
+    <label class="setting-row">
+      <span>Oyun sesleri</span>
+      <input id="sound-toggle"
+             type="checkbox" checked>
+      <span class="switch"></span>
+    </label>
+
+    <label class="setting-row">
+      <span>Arka plan müziği</span>
+      <input id="music-toggle"
+             type="checkbox" checked>
+      <span class="switch"></span>
+    </label>
+
+    <p class="version">BLOOM · 2.0</p>
+  </dialog>
+
+  <!-- Orijinal fotoğraf -->
+  <dialog id="preview-dialog" class="preview-modal">
+    <button id="close-preview"
+            aria-label="Fotoğrafı kapat">
+      <img id="original-photo"
+           alt="Orijinal fotoğraf">
+    </button>
+  </dialog>
+
+  <!-- Onay penceresi -->
+  <dialog id="confirm-dialog" class="modal">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-message"></p>
+
+    <div class="confirm-actions">
+      <button id="cancel-button"
+              class="button secondary">
+        Vazgeç
+      </button>
+
+      <button id="confirm-button"
+              class="button primary">
+        Onayla
+      </button>
+    </div>
+  </dialog>
+
+  <script src="audio.js" defer></script>
+  <script src="puzzle.js" defer></script>
+  <script src="app.js" defer></script>
+
+</body>
+</html>
